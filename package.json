@@ -1,31 +1,30 @@
 {
   "name": "zohlathu",
-  "version": "1.0.9",
-  "description": "A Node.js package for fetching Mizo song lyrics from www.zohlathu.in",
+  "version": "2.0.0",
+  "description": "A zero-dependency Node.js package for fetching Mizo song lyrics from www.zohlathu.in",
   "main": "index.js",
+  "files": [
+    "index.js",
+    "README.md"
+  ],
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node -e \"const { get_lyrics } = require('./index.js'); get_lyrics('khb 1').then(r => console.log(r && r.title))\""
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/RSR-TG-Info/ZoHlathu-JS.git"
+    "url": "git+https://github.com/RSR-TG-Info/ZoHlathu-JS.git"
   },
+  "homepage": "https://github.com/RSR-TG-Info/ZoHlathu-JS#readme",
   "keywords": [
     "mizo",
     "lyrics",
-    "zohlathu"
+    "zohlathu",
+    "khb",
+    "mizo-lyrics"
   ],
   "author": "RSR",
   "license": "MIT",
   "engines": {
     "node": ">=14.0.0"
-  },
-  "dependencies": {
-    "html-to-text": "^9.0.5",
-    "rss-parser": "^3.13.0",
-    "youtubei": "^1.8.5"
-  },
-  "overrides": {
-    "minimatch": "^5.0.0"
   }
 }
