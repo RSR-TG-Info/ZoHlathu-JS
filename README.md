@@ -1,63 +1,107 @@
 # zohlathu
 
-A Node.js package for fetching Mizo song lyrics from [www.zohlathu.in](https://www.zohlathu.in).
+A lightweight, zero-dependency Node.js package for fetching Mizo song lyrics from [zohlathu.in](https://www.zohlathu.in).
+
+## Features
+
+- Zero external dependencies (uses Node.js built-in modules only)
+- Supports direct Kristian Hla Bu (KHB) hymn number lookup (e.g. `khb 1`, `khb1`, `kristian hla bu 1`)
+- Handles typos, joined/split words (e.g. `ka chanloh tur`), and common Mizo shorthand (e.g. `bwite` for `bawihte`)
+- Matches songs by title, artist, cover artist, composer, or lyric lines
+- Clean stanza and line-break formatting ready for websites, apps, Telegram, and WhatsApp bots
+- Built-in in-memory caching for faster repeat lookups
 
 ## Installation
 
-You can install the package using npm:
 ```bash
 npm install zohlathu
 ```
 
 ## Usage
 
-Since fetching data is an asynchronous operation, use `async/await` or `.then()`.
+### Searching Songs
 
 ```javascript
-const { get_lyrics } = require('zohlathu');
+const { get_lyrics } = require("zohlathu");
 
-async function fetchSong() {
-    const song_name = "C. Sanga - Tawnmang Lasi"; // Replace with the requested song
-    const lyrics = await get_lyrics(song_name); // Get the lyrics
+async function main() {
+  const result = await get_lyrics("C. Sanga - Tawnmang Lasi");
 
-    if (lyrics) {
-        // Format the response
-        const response = `${lyrics.title}\n\n${lyrics.lyrics}\n\nSource: ${lyrics.source_url}`;
-        console.log(response);
+  if (result) {
+    console.log(`${result.title}\n\n${result.lyrics}\n\nSource: ${result.source_url}`);
+  } else {
+    console.log("Lyrics not found.");
+  }
+}
+
+main();
+```
+
+### Searching Kristian Hla Bu (KHB)
+
+Look up hymns directly by number using formats like `"khb 1"`, `"khb1"`, `"khb no 1"`, or `"kristian hla bu 1"`:
+
+```javascript
+const { get_lyrics } = require("zohlathu");
+
+async function main() {
+  const hymn = await get_lyrics("khb 1");
+
+  if (hymn) {
+    console.log(`${hymn.khb} - ${hymn.title}\n\n${hymn.lyrics}`);
+  } else {
+    console.log("Hymn not found.");
+  }
+}
+
+main();
+```
+
+### Returned Fields
+
+`get_lyrics()` resolves to an object with the following properties, or `null` if no confident match is found:
+
+- `result.title` — Full title (`Artist - Song`, or hymn title)
+- `result.artist` — Primary artist name (empty string if not applicable)
+- `result.song` — Song title
+- `result.khb` — Kristian Hla Bu number (e.g. `"KHB 1"`, or empty string if not a KHB hymn)
+- `result.lyrics` — Clean, formatted lyrics
+- `result.source_url` — Direct URL to the lyrics page
+- `result.composers` — Array of composers or translators (if available)
+- `result.also_performed_by` — Array of cover artists (if available)
+- `result.youtube_url` — YouTube video URL (if available)
+
+## Error Handling
+
+```javascript
+const { get_lyrics } = require("zohlathu");
+
+async function main() {
+  try {
+    const result = await get_lyrics("ka chanloh tur");
+    if (result) {
+      console.log(result.lyrics);
     } else {
-        console.log("Lyrics not found.");
+      console.log("No matching lyrics found.");
     }
+  } catch (err) {
+    console.error("Error:", err.message);
+  }
 }
 
-fetchSong();
+main();
 ```
 
-### Response Object format
-* `lyrics.title` = The title of the lyrics
-* `lyrics.lyrics` = The lyrics content
-* `lyrics.source_url` = The url of the original post
+## Clearing the Cache
 
-## Handle Errors
-
-The function handles most errors internally and returns `null` if it fails. You can add your own `try...catch` block around the execution.
+Results and the song index are cached in memory for 1 hour. To clear the cache manually:
 
 ```javascript
-const { get_lyrics } = require('zohlathu');
+const { clear_cache } = require("zohlathu");
 
-async function safeFetch() {
-    try {
-        const song_name = "C. Sanga - Tawnmang Lasi";
-        const lyrics = await get_lyrics(song_name);
-        
-        if (lyrics) {
-            console.log(`${lyrics.title}\n\n${lyrics.lyrics}\n\nSource: ${lyrics.source_url}`);
-        }
-    } catch (e) {
-        console.error(`An error occurred: ${e.message}`);
-    }
-}
-
-safeFetch();
+clear_cache();
 ```
 
-**Requirements:** Node.js 14 or higher.
+## Requirements
+
+Requires Node.js 14.0.0+
